@@ -1768,7 +1768,10 @@ class LibraryCheck(CheckBase):
 
         # Check if we have our own pre-compiled Qt in tools first.
         sPathBase = self.getToolPath();
-        if sPathBase:
+        if sPathBase and self.sRootPath and self.enmBuildTarget == BuildTarget.WINDOWS:
+            # A custom path (--with-qt-path) is a regular Qt installation, not the VBox pre-compiled one.
+            self.asLibFiles = [ 'Qt6Core.lib' ];
+        elif sPathBase:
             self.asLibFiles = [ 'libQt6CoreVBox' ];
             g_oEnv.set('VBOX_WITH_ORACLE_QT', '1');
 
@@ -2389,12 +2392,12 @@ class ToolCheck(CheckBase):
                 sVCPPBasePath = os.path.join(sVCPPBasePath, sVer);
 
             # The order is important here for parsing lateron.
-            # Key: Visual Studio Version -- Tuple: MSVC Toolset stem define (kBuild), Description.
+            # Key: Visual Studio installationVersion major.minor -> Tuple: MSVC toolset stem (kBuild), Description.
             mapVsToolsScheme = {
                 "14.0x": ( "VCC140", "Visual Studio 2015"),
-                "14.1x": ( "VCC141", "Visual Studio 2017"),
-                "14.2x": ( "VCC142", "Visual Studio 2019"),
-                "14.3x": ( "VCC143", "Visual Studio 2022")
+                "15.x": ( "VCC141", "Visual Studio 2017"),
+                "16.x": ( "VCC142", "Visual Studio 2019"),
+                "17.x": ( "VCC143", "Visual Studio 2022")
             };
 
             sVCPPVer    = '.'.join(sVCPPVer.split('.')[:2]); # Strip build #.
